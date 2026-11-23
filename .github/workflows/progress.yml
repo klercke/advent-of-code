@@ -1,0 +1,55 @@
+name: Progress
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2026/src/**"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: progress
+  cancel-in-progress: false
+
+jobs:
+  readme:
+    name: Update README progress
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@bb0495a1086c46893eee56f32fd192dfe4a15bb9 # v32.0.0
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: 2026/inputs
+          key: aoc-inputs-2026-${{ github.run_id }}
+          restore-keys: aoc-inputs-2026-
+
+      - name: Fetch inputs
+        env:
+          ADVENT_OF_CODE_SESSION: ${{ secrets.AOC_SESSION }}
+        run: nix develop --command just fetch-inputs
+
+      - name: Render progress
+        run: nix develop --command just readme
+
+      - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs: update 2026 progress"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
