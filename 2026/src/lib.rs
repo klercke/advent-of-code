@@ -10,7 +10,7 @@ fn data_path(dir: &str, file: &str) -> PathBuf {
     [env!("CARGO_MANIFEST_DIR"), dir, file].iter().collect()
 }
 
-/// Real puzzle input from `inputs/<day>.txt`, if it has been downloaded.
+/// Real puzzle input from `inputs/<day>.txt` if it has been downloaded.
 pub fn input(day: u8) -> Option<String> {
     fs::read_to_string(data_path("inputs", &format!("{day}.txt"))).ok()
 }
