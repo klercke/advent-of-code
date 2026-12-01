@@ -36,3 +36,6 @@ fetch-inputs:
 
 readme:
     cargo run -q --release -- readme ../README.md
+
+lint:
+  cargo clippy --all-targets -- --deny warnings
