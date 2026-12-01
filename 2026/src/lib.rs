@@ -55,11 +55,19 @@ impl Grid {
         (x < self.width && y < self.height).then(|| self.cells[y * self.width + x])
     }
 
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "Grid dimensions never approach i64::MAX."
+    )]
     pub fn find(&self, b: u8) -> Option<(i64, i64)> {
         let i = self.cells.iter().position(|&c| c == b)?;
         Some(((i % self.width) as i64, (i / self.width) as i64))
     }
 
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "Grid dimensions never approach i64::MAX."
+    )]
     pub fn coords(&self) -> impl Iterator<Item = (i64, i64)> + '_ {
         (0..self.height as i64).flat_map(move |y| (0..self.width as i64).map(move |x| (x, y)))
     }

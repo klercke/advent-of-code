@@ -54,11 +54,11 @@ mod tests {
 
     #[test]
     fn part1_example() {
-        assert_eq!(part1(&example(DAY, 1)), Some(186276));
+        assert_eq!(part1(&example(DAY, 1)), Some(186_276));
     }
 
     #[test]
     fn part2_example() {
-        assert_eq!(part2(&example(DAY, 2)), Some(193050));
+        assert_eq!(part2(&example(DAY, 2)), Some(193_050));
     }
 }
