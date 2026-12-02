@@ -1,12 +1,19 @@
 use std::fmt::Write as _;
 use std::time::{Duration, Instant};
-use std::{env, fs, process};
+use std::{env, fs, hint::black_box, process};
 
 use aoc2026::days::solvers;
 use aoc2026::{DAYS, YEAR, input};
 
 const START: &str = "<!-- PROGRESS:START -->";
 const END: &str = "<!-- PROGRESS:END -->";
+
+/// Maximum time spent re-running one part to collect timing samples.
+/// If a part's first run takes longer than this, that run's time is used.
+const BUDGET: Duration = Duration::from_millis(500);
+
+/// Upper bound on timed runs of one part.
+const MAX_RUNS: usize = 101;
 
 struct Run {
     answer: Option<String>,
@@ -16,12 +23,31 @@ struct Run {
 fn run(day: u8, part: u8) -> Option<Run> {
     let solve = solvers(day)?[usize::from(part - 1)];
     let input = input(day)?;
+
+    // The first call is slow due to one-time costs (allocations, page faults, cold caches).
+    // It supplies the answer but is only reported if the part is too slow to repeat.
     let start = Instant::now();
-    let answer = solve(&input);
-    Some(Run {
-        answer,
-        time: start.elapsed(),
-    })
+    let answer = solve(black_box(&input));
+    let warmup = start.elapsed();
+    if answer.is_none() || warmup >= BUDGET {
+        return Some(Run {
+            answer,
+            time: warmup,
+        });
+    }
+
+    let mut samples = Vec::with_capacity(MAX_RUNS);
+    let deadline = Instant::now() + BUDGET;
+    while samples.len() < MAX_RUNS && Instant::now() < deadline {
+        let start = Instant::now();
+        black_box(solve(black_box(&input)));
+        samples.push(start.elapsed());
+    }
+
+    // Report the median, ignoring outliers.
+    samples.sort_unstable();
+    let time = samples.get(samples.len() / 2).copied().unwrap_or(warmup);
+    Some(Run { answer, time })
 }
 
 fn print_day(day: u8) {
