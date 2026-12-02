@@ -13,12 +13,12 @@ This repository holds my solutions to [Advent of Code](https://adventofcode.com/
 ## 2026
 
 <!-- PROGRESS:START -->
-`██░░░░░░░░░░░░░░░░░░░░░░` **2/24** ⭐ in 141.38µs
+`████░░░░░░░░░░░░░░░░░░░░` **4/24** ⭐ in 119.60µs
 
 | Day | Part 1 | Part 2 |
 |----:|:-------|:-------|
-| [1](https://adventofcode.com/2026/day/1) | ⭐ 70.77µs | ⭐ 70.61µs |
-| [2](https://adventofcode.com/2026/day/2) |  |  |
+| [1](https://adventofcode.com/2026/day/1) | ⭐ 56.21µs | ⭐ 55.88µs |
+| [2](https://adventofcode.com/2026/day/2) | ⭐ 2.85µs | ⭐ 4.66µs |
 | [3](https://adventofcode.com/2026/day/3) |  |  |
 | [4](https://adventofcode.com/2026/day/4) |  |  |
 | [5](https://adventofcode.com/2026/day/5) |  |  |
