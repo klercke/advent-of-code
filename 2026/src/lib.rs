@@ -18,12 +18,32 @@ pub fn input(day: u8) -> Option<String> {
 /// Example input for tests: `examples/<day>-<part>.txt` if present, else `examples/<day>.txt`.
 ///
 /// # Panics
-/// If neither file exists, since a test without its example is meaningless.
+/// If neither file exists with content, since a test without its example is meaningless.
 pub fn example(day: u8, part: u8) -> String {
     [format!("{day}-{part}.txt"), format!("{day}.txt")]
         .iter()
-        .find_map(|f| fs::read_to_string(data_path("examples", f)).ok())
-        .unwrap_or_else(|| panic!("missing examples/{day}.txt; paste the example from the puzzle"))
+        .find_map(|f| read_nonempty("examples", f))
+        .unwrap_or_else(|| {
+            panic!("missing or empty examples/{day}.txt; paste the example from the puzzle")
+        })
+}
+
+/// One of several examples for a part: `examples/<day>-<part>-<n>.txt`.
+///
+/// # Panics
+/// If the file is missing or empty.
+pub fn example_n(day: u8, part: u8, n: u8) -> String {
+    let file = format!("{day}-{part}-{n}.txt");
+    read_nonempty("examples", &file).unwrap_or_else(|| {
+        panic!("missing or empty examples/{file}; paste the example from the puzzle")
+    })
+}
+
+/// Reads a file, treating whitespace-only content the same as a missing file.
+fn read_nonempty(dir: &str, file: &str) -> Option<String> {
+    fs::read_to_string(data_path(dir, file))
+        .ok()
+        .filter(|s| !s.trim().is_empty())
 }
 
 /// Every integer in a string, including negatives.
