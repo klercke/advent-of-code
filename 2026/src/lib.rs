@@ -91,6 +91,14 @@ impl Grid {
     pub fn coords(&self) -> impl Iterator<Item = (i64, i64)> + '_ {
         (0..self.height as i64).flat_map(move |y| (0..self.width as i64).map(move |x| (x, y)))
     }
+    /// Width and height as `i64`, matching the coordinate type used by `get`.
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "Grid dimensions never approach i64::MAX."
+    )]
+    pub const fn dims(&self) -> (i64, i64) {
+        (self.width as i64, self.height as i64)
+    }
 }
 
 pub const DIRS4: [(i64, i64); 4] = [(0, -1), (1, 0), (0, 1), (-1, 0)];
